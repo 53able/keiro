@@ -17,11 +17,16 @@ export const useLogQuery = (logId: string) =>
   useLiveQuery(db.select().from(logs).where(eq(logs.id, logId)));
 
 /** ログに紐づくトラックポイントを live query で購読する */
-export const useTrackPointsQuery = (logId: string) =>
+export const useTrackPointsQuery = (logId: string | null) =>
   useLiveQuery(
-    db
-      .select()
-      .from(trackPoints)
-      .where(eq(trackPoints.logId, logId))
-      .orderBy(trackPoints.timestamp),
+    logId === null
+      ? db
+          .select()
+          .from(trackPoints)
+          .where(eq(trackPoints.logId, '00000000-0000-0000-0000-000000000000'))
+      : db
+          .select()
+          .from(trackPoints)
+          .where(eq(trackPoints.logId, logId))
+          .orderBy(trackPoints.timestamp),
   );

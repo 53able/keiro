@@ -1,4 +1,4 @@
-/** 位置情報サンプル（テスト注入可能な最小表現） */
+/** 位置情報サンプル（DB 保存用の最小表現） */
 export type LocationSample = Readonly<{
   lat: number;
   lng: number;
@@ -7,16 +7,10 @@ export type LocationSample = Readonly<{
   timestamp: Date;
 }>;
 
-/** 前景 GPS 監視のポート（expo-location を抽象化） */
-export type LocationWatcherPort = Readonly<{
-  requestPermission: () => Promise<boolean>;
-  watch: (onSample: (sample: LocationSample) => void) => Promise<() => void>;
-}>;
-
 /** トラッキング状態 */
 export type TrackingStatus = 'idle' | 'recording' | 'paused';
 
-/** 記録中のセッション */
+/** 記録中のセッション（ポイントは DB の live query から取得） */
 export type TrackingSession = Readonly<{
   logId: string;
   activityType: import('@/domain/schemas/activity-type').ActivityType;
@@ -25,5 +19,4 @@ export type TrackingSession = Readonly<{
   accumulatedPauseMs: number;
   /** 直近の一時停止開始時刻（ISO）。recording 中は null */
   pauseStartedAt: string | null;
-  points: readonly import('@/domain/schemas/track-point').TrackPoint[];
 }>;
