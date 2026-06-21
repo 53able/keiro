@@ -5,6 +5,7 @@ import { useMemo } from 'react';
 import { ScrollView } from 'react-native';
 
 import { MetricsSummary } from '@/components/metrics-summary';
+import { HealthSummary } from '@/components/health-summary';
 import { TrackMap } from '@/components/track-map';
 import { Box } from '@/components/ui/box';
 import { Heading } from '@/components/ui/heading';
@@ -13,6 +14,7 @@ import { VStack } from '@/components/ui/vstack';
 import { useLogQuery, useTrackPointsQuery } from '@/db/hooks';
 import { activityTypeLabels } from '@/domain/schemas/activity-type';
 import { computeMetrics } from '@/domain/metrics/compute-metrics';
+import { useLogHealth } from '@/hooks/use-log-health';
 
 /** ログ詳細（軌跡地図 + 指標サマリ） */
 export default function LogDetailScreen() {
@@ -23,6 +25,14 @@ export default function LogDetailScreen() {
 
   const log = logRows?.[0];
   const points = trackPointRows ?? [];
+
+  const {
+    summary: healthSummary,
+    isLoading: isHealthLoading,
+    isAvailable: isHealthAvailable,
+    permissionStatus: healthPermissionStatus,
+    requestPermissions: requestHealthPermissions,
+  } = useLogHealth(logId, log?.startedAt ?? '', log?.endedAt ?? null);
 
   const metrics = useMemo(
     () =>
@@ -72,6 +82,13 @@ export default function LogDetailScreen() {
               </Text>
             )}
             <MetricsSummary metrics={metrics} />
+            <HealthSummary
+              summary={healthSummary}
+              isLoading={isHealthLoading}
+              isAvailable={isHealthAvailable}
+              permissionStatus={healthPermissionStatus}
+              onRequestPermissions={() => void requestHealthPermissions()}
+            />
           </VStack>
         </ScrollView>
       </Box>
