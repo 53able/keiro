@@ -7,7 +7,11 @@ import 'react-native-reanimated';
 import { DatabaseProvider } from '@/components/database-provider';
 import { GluestackUIProvider } from '@/components/ui/gluestack-ui-provider';
 import { useColorScheme } from '@/components/useColorScheme';
+import { initializeMapbox } from '@/lib/mapbox';
+import { TrackingProvider } from '@/services/tracking/tracking-provider';
 import '@/global.css';
+
+initializeMapbox();
 
 export {
   ErrorBoundary,
@@ -48,11 +52,14 @@ function RootLayoutNav() {
   return (
     <GluestackUIProvider mode={gluestackMode}>
       <DatabaseProvider>
-        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-          <Stack>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          </Stack>
-        </ThemeProvider>
+        <TrackingProvider>
+          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+            <Stack>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="logs" options={{ headerShown: false }} />
+            </Stack>
+          </ThemeProvider>
+        </TrackingProvider>
       </DatabaseProvider>
     </GluestackUIProvider>
   );

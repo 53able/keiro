@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.53able.keiro"
+      "bundleIdentifier": "com.53able.keiro",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "記録中の GPS 軌跡を取得するために位置情報を使用します。"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -37,7 +40,19 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "記録中の GPS 軌跡を取得するために位置情報を使用します。"
+        }
+      ],
+      [
+        "@rnmapbox/maps",
+        {
+          "RNMapboxMapsDownloadToken": "REPLACE_WITH_MAPBOX_SECRET_TOKEN"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -1,13 +1,27 @@
-import { desc } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { db } from '@/db/client';
-import { logs, plans } from '@/db/schema';
+import { logs, plans, trackPoints } from '@/db/schema';
 
 /** プラン一覧を live query で購読する */
 export const usePlansQuery = () =>
   useLiveQuery(db.select().from(plans).orderBy(desc(plans.createdAt)));
 
-/** ログ一覧を live query で購読する */
+/** ログ一覧を live query で購読する（開始日時降順） */
 export const useLogsQuery = () =>
   useLiveQuery(db.select().from(logs).orderBy(desc(logs.startedAt)));
+
+/** 単一ログを live query で購読する */
+export const useLogQuery = (logId: string) =>
+  useLiveQuery(db.select().from(logs).where(eq(logs.id, logId)));
+
+/** ログに紐づくトラックポイントを live query で購読する */
+export const useTrackPointsQuery = (logId: string) =>
+  useLiveQuery(
+    db
+      .select()
+      .from(trackPoints)
+      .where(eq(trackPoints.logId, logId))
+      .orderBy(trackPoints.timestamp),
+  );
