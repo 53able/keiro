@@ -1,70 +1,55 @@
 import { SymbolView } from 'expo-symbols';
-import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable } from 'react-native';
+import { Tabs } from 'expo-router';
+import type { ColorValue } from 'react-native';
 
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import Colors from '@/constants/Colors';
+
+type TabIconProps = {
+  readonly color: ColorValue;
+};
+
+const RecordIcon = ({ color }: TabIconProps) => (
+  <SymbolView
+    name={{ ios: 'record.circle', android: 'radio_button_checked', web: 'radio_button_checked' }}
+    tintColor={color}
+    size={24}
+  />
+);
+
+const LogsIcon = ({ color }: TabIconProps) => (
+  <SymbolView
+    name={{ ios: 'list.bullet', android: 'list', web: 'list' }}
+    tintColor={color}
+    size={24}
+  />
+);
+
+const PlansIcon = ({ color }: TabIconProps) => (
+  <SymbolView name={{ ios: 'map', android: 'map', web: 'map' }} tintColor={color} size={24} />
+);
+
+const SettingsIcon = ({ color }: TabIconProps) => (
+  <SymbolView
+    name={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
+    tintColor={color}
+    size={24}
+  />
+);
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const colorScheme = useColorScheme() ?? 'light';
 
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: Colors[colorScheme].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
+        headerShown: true,
       }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'info', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
+      <Tabs.Screen name="record" options={{ title: '記録', tabBarIcon: RecordIcon }} />
+      <Tabs.Screen name="logs" options={{ title: 'ログ', tabBarIcon: LogsIcon }} />
+      <Tabs.Screen name="plans" options={{ title: 'プラン', tabBarIcon: PlansIcon }} />
+      <Tabs.Screen name="settings" options={{ title: '設定', tabBarIcon: SettingsIcon }} />
     </Tabs>
   );
 }
