@@ -5,6 +5,7 @@ import { db } from '@/db/client';
 import { logs, trackPoints } from '@/db/schema';
 import type { ActivityType } from '@/domain/schemas/activity-type';
 import type { TrackPoint } from '@/domain/schemas/track-point';
+import type { LocationSample } from '@/services/tracking/types';
 
 type CreateLogInput = Readonly<{
   activityType: ActivityType;
@@ -15,6 +16,7 @@ type CreateLogInput = Readonly<{
 
 /**
  * 記録終了時にログとトラックポイントを一括保存する。
+ * @deprecated 記録中は draft + append を使用する
  */
 export const createLogWithTrackPoints = async ({
   activityType,
@@ -55,6 +57,58 @@ export const createLogWithTrackPoints = async ({
   return logId;
 };
 
+/**
+ * 記録開始時に endedAt 未設定のドラフトログを作成する。
+ */
+export const createDraftLog = async (
+  logId: string,
+  activityType: ActivityType,
+  startedAt: string,
+): Promise<void> => {
+  const now = new Date().toISOString();
+
+  await db.insert(logs).values({
+    id: logId,
+    title: '',
+    activityType,
+    planId: null,
+    startedAt,
+    endedAt: null,
+    memo: '',
+    fuelEfficiency: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+};
+
+/**
+ * 位置サンプルをトラックポイントとして追記する。
+ */
+export const appendTrackPoint = async (
+  logId: string,
+  sample: LocationSample,
+): Promise<void> => {
+  await db.insert(trackPoints).values({
+    id: randomUUID(),
+    logId,
+    lat: sample.lat,
+    lng: sample.lng,
+    altitude: sample.altitude,
+    speed: sample.speed,
+    timestamp: sample.timestamp.toISOString(),
+  });
+};
+
+/**
+ * ドラフトログを確定する（endedAt を設定）。
+ */
+export const finalizeLog = async (logId: string, endedAt: string): Promise<void> => {
+  await db
+    .update(logs)
+    .set({ endedAt, updatedAt: new Date().toISOString() })
+    .where(eq(logs.id, logId));
+};
+
 /** ログ ID でトラックポイントを取得（時刻昇順） */
 export const fetchTrackPointsByLogId = async (
   logId: string,
@@ -78,5 +132,10 @@ export const fetchTrackPointsByLogId = async (
 
 /** ログを削除 */
 export const deleteLogById = async (logId: string): Promise<void> => {
+  await db.delete(logs).where(eq(logs.id, logId));
+};
+
+/** 未確定のドラフトログを削除（記録キャンセル用） */
+export const deleteDraftLogById = async (logId: string): Promise<void> => {
   await db.delete(logs).where(eq(logs.id, logId));
 };
