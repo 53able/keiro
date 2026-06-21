@@ -11,7 +11,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.53able.keiro",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "記録中の GPS 軌跡を取得するために位置情報を使用します。"
+        "NSLocationWhenInUseUsageDescription": "記録中の GPS 軌跡を取得するために位置情報を使用します。",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "画面オフ中も GPS 軌跡を記録するために常時位置情報を使用します。",
+        "UIBackgroundModes": ["location"]
       }
     },
     "android": {
@@ -44,7 +46,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "記録中の GPS 軌跡を取得するために位置情報を使用します。"
+          "locationWhenInUsePermission": "記録中の GPS 軌跡を取得するために位置情報を使用します。",
+          "locationAlwaysAndWhenInUsePermission": "画面オフ中も GPS 軌跡を記録するために常時位置情報を使用します。",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [
