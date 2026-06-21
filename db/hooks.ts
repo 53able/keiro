@@ -2,7 +2,7 @@ import { desc, eq } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { db } from '@/db/client';
-import { logs, plans, trackPoints } from '@/db/schema';
+import { healthSamples, logs, plans, trackPoints } from '@/db/schema';
 
 /** プラン一覧を live query で購読する */
 export const usePlansQuery = () =>
@@ -15,6 +15,12 @@ export const useLogsQuery = () =>
 /** 単一ログを live query で購読する */
 export const useLogQuery = (logId: string) =>
   useLiveQuery(db.select().from(logs).where(eq(logs.id, logId)));
+
+/** ログに紐づくヘルスサンプルを live query で購読する */
+export const useHealthSamplesQuery = (logId: string) =>
+  useLiveQuery(
+    db.select().from(healthSamples).where(eq(healthSamples.logId, logId)),
+  );
 
 /** ログに紐づくトラックポイントを live query で購読する */
 export const useTrackPointsQuery = (logId: string | null) =>

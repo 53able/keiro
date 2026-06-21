@@ -57,6 +57,13 @@
         {
           "RNMapboxMapsDownloadToken": "REPLACE_WITH_MAPBOX_SECRET_TOKEN"
         }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "ログ期間の心拍・消費カロリーを表示するために HealthKit データを読み取ります。",
+          "NSHealthUpdateUsageDescription": "keiro は HealthKit への書き込みを行いません。"
+        }
       ]
     ],
     "experiments": {
