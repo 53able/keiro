@@ -18,6 +18,10 @@ npm run typecheck
 npx expo start --dev-client
 ```
 
+環境変数（`.env` または shell）:
+
+- `EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN` — Mapbox 公開トークン（地図表示に必須）
+
 iOS development build:
 
 ```bash
